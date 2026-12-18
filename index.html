@@ -1,651 +1,1284 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CRM Alunos</title>
-<style>
-:root{--bg:#f3f5f9;--sf:#fff;--tx:#1b2540;--mu:#6a7592;--ln:#e2e7f0;--side:#10192f;--br:#2563eb;--brd:#1d4ed8;--ok:#16a34a;--warn:#f59e0b;--err:#ef4444}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{font:14px/1.45 "Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--tx);display:flex;overflow:hidden} /* Impede rolagem na página inteira */
-button,input,select,textarea{font:inherit;color:inherit}
-aside{width:224px;background:var(--side);color:#c9d2e8;display:flex;flex-direction:column;padding:18px 12px;flex-shrink:0}
-.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:16px;padding:0 8px 22px}
-.logo i{width:30px;height:30px;border-radius:8px;background:var(--br);display:grid;place-items:center;font-style:normal}
-nav button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;color:inherit;padding:10px 12px;border-radius:8px;cursor:pointer;text-align:left;margin-bottom:2px}
-nav button:hover{background:#1a2644}
-nav button.on{background:var(--br);color:#fff}
-.conn{margin-top:auto;font-size:12px;padding:10px 12px;border-radius:8px;background:#1a2644;display:flex;gap:8px;align-items:center}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
-.dot.ok{background:var(--ok)}.dot.err{background:var(--err)}
-main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
-header{display:flex;gap:12px;align-items:center;padding:16px 24px;background:var(--sf);border-bottom:1px solid var(--ln);flex-shrink:0;flex-wrap:wrap}
-header h1{font-size:18px;font-weight:700;margin-right:auto}
-.search{width:260px;max-width:100%;padding:9px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--bg)}
-.btn{padding:9px 14px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);cursor:pointer;font-weight:600;white-space:nowrap;flex-shrink:0}
-.btn:hover{background:var(--bg)}
-.btn.pr{background:var(--br);border-color:var(--br);color:#fff}
-.btn.pr:hover{background:var(--brd)}
-.btn.dg{color:#dc2626}
-.btn.sm{padding:5px 9px;font-size:12px;font-weight:500}
-:focus-visible{outline:2px solid var(--br);outline-offset:2px}
-.kpis{display:flex;gap:12px;padding:16px 24px 0;flex-wrap:wrap;flex-shrink:0}
-.kpi{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:12px 16px;min-width:150px;flex:1}
-.kpi b{display:block;font-size:22px}
-.kpi span{color:var(--mu);font-size:12px}
-.board{flex:1;display:flex;gap:14px;padding:16px 24px 24px;overflow:auto;align-items:flex-start;min-height:0}
-.col{width:290px;flex-shrink:0;background:#e9edf5;border-radius:12px;display:flex;flex-direction:column;max-height:100%}
-.col.over{outline:2px dashed var(--br)}
-.ch{padding:12px 14px;display:flex;align-items:center;gap:8px;font-weight:700;border-top:3px solid var(--c);border-radius:12px 12px 0 0}
-.ch em{margin-left:auto;font-style:normal;font-weight:600;color:var(--mu);background:var(--sf);border-radius:20px;padding:1px 9px;font-size:12px}
-.cards{padding:0 10px 10px;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:48px}
-.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:12px;cursor:grab;box-shadow:0 1px 2px rgba(16,25,47,.06)}
-.card:hover{border-color:#b9c6e4}
-.card.drag{opacity:.4}
-.top{display:flex;gap:10px;align-items:center}
-.av{width:34px;height:34px;border-radius:50%;background:#dbe6ff;color:var(--brd);display:grid;place-items:center;font-weight:700;flex-shrink:0}
-.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ph{color:var(--mu);font-size:12.5px}
-.tag{display:inline-block;margin-top:10px;background:#eef3ff;color:var(--brd);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}
-.ob{color:var(--mu);font-size:12.5px;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--mu);font-size:12px}
-.wa{color:#15803d;font-weight:600;text-decoration:none}
-.empty{color:var(--mu);text-align:center;padding:14px 6px;font-size:13px}
-.list{flex:1;overflow:auto;padding:16px 24px 24px}
-table{width:100%;border-collapse:collapse;background:var(--sf);border:1px solid var(--ln);border-radius:10px;overflow:hidden;min-width:680px}
-th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--ln)}
-th{background:#f8f9fc;color:var(--mu);font-weight:600;font-size:12.5px}
-tbody tr{cursor:pointer}tbody tr:hover{background:#f8faff}
-.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600;color:#fff;background:var(--c)}
-.wrapx{overflow-x:auto}
-dialog{border:0;border-radius:14px;padding:0;width:min(480px,94vw);box-shadow:0 20px 60px rgba(16,25,47,.3)}
-dialog::backdrop{background:rgba(16,25,47,.5)}
-form{padding:22px;display:grid;gap:14px}
-form h2{font-size:17px}
-label{display:grid;gap:5px;font-weight:600;font-size:12.5px;color:var(--mu)}
-input,select,textarea{padding:9px 11px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);font-weight:400;font-size:14px}
-textarea{min-height:78px;resize:vertical}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
-.acts .dg{margin-right:auto}
-.hint{font-size:12.5px;color:var(--mu);font-weight:400}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:9999}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-/* ===== PLANILHA — TELA CHEIA ===== */
-.sheet-wrap{flex:1;display:flex;flex-direction:column;min-height:0;padding:12px;overflow:hidden}
-.sheet-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;flex-shrink:0}
-.sheet-toolbar .hint{margin-left:auto;font-size:12px}
-.sheet-scroll{flex:1;overflow:auto;border:1px solid var(--ln);border-radius:10px;background:var(--sf);min-height:0;position:relative}
-table.sheet{border-collapse:separate;border-spacing:0;width:100%;min-width:1000px;font-size:14px;table-layout:fixed}
-table.sheet col.col-num{width:50px}
-table.sheet col.col-nome{width:20%}
-table.sheet col.col-tel{width:15%}
-table.sheet col.col-plano{width:18%}
-table.sheet col.col-etapa{width:16%}
-table.sheet col.col-obs{width:22%}
-table.sheet col.col-data{width:100px}
-table.sheet col.col-acoes{width:70px}
-table.sheet th,table.sheet td{border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:0;position:relative;vertical-align:middle}
-table.sheet th{background:#f8f9fc;color:var(--mu);font-weight:600;font-size:13px;padding:12px 12px;text-align:left;position:sticky;top:0;z-index:2;white-space:nowrap;border-top:2px solid var(--ln)}
-table.sheet th.rowhead{text-align:center}
-table.sheet td{background:#fff;height:42px}
-table.sheet td.rowhead{background:#f8f9fc;color:var(--mu);text-align:center;font-size:13px;font-weight:600;padding:8px;cursor:default;user-select:none}
-table.sheet td input,table.sheet td select{width:100%;height:100%;border:0;border-radius:0;padding:10px 12px;background:transparent;font-size:14px;font-weight:400}
-table.sheet td input:focus,table.sheet td select:focus{background:#eef5ff;outline:2px solid var(--br);outline-offset:-2px;z-index:1}
-table.sheet tr:hover td{background:#fafbff}
-table.sheet tr:hover td.rowhead{background:#eef2fa}
-.row-actions{display:flex;gap:4px;justify-content:center}
-.row-actions button{border:0;background:none;cursor:pointer;color:var(--mu);padding:4px 7px;border-radius:4px;font-size:15px}
-.row-actions button:hover{background:#eef2fa;color:var(--tx)}
+    <title>WhatsApp Sales 500 | 500 Scripts Prontos para Vender</title>
 
-/* ===== ESTATÍSTICAS ===== */
-.stats-wrap{flex:1;overflow:auto;padding:16px 24px 24px}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.panel{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:18px}
-.panel h3{font-size:14px;margin-bottom:14px;color:var(--tx)}
-.panel .sub{font-size:12px;color:var(--mu);margin-bottom:12px}
-.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.bar-row .lbl{width:130px;font-size:12.5px;color:var(--tx);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar-row .track{flex:1;height:22px;background:#eef2fa;border-radius:6px;overflow:hidden;position:relative}
-.bar-row .fill{height:100%;border-radius:6px;transition:width .4s;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-size:11px;font-weight:700}
-.bar-row .val{width:60px;text-align:right;font-size:12.5px;font-weight:600;flex-shrink:0}
-.donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.donut{width:150px;height:150px;border-radius:50%;flex-shrink:0;position:relative}
-.donut::after{content:'';position:absolute;inset:28px;background:var(--sf);border-radius:50%}
-.donut-center{position:absolute;inset:0;display:grid;place-items:center;z-index:1;text-align:center}
-.donut-center b{font-size:24px;display:block}
-.donut-center span{font-size:11px;color:var(--mu)}
-.legend{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
-.legend span{display:flex;align-items:center;gap:8px}
-.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.big-stat{text-align:center;padding:12px}
-.big-stat b{font-size:32px;display:block;line-height:1.1}
-.big-stat span{color:var(--mu);font-size:12px}
-.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.rank-list{display:flex;flex-direction:column;gap:8px}
-.rank-item{display:flex;align-items:center;gap:10px;font-size:13px}
-.rank-item .pos{width:22px;height:22px;border-radius:6px;background:#eef2fa;color:var(--mu);display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0}
-.rank-item .pos.gold{background:#fef3c7;color:#b45309}
-.rank-item .nm2{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank-item .qtd{color:var(--mu);font-size:12px;font-weight:600}
+    <meta name="description" content="Tenha 500 scripts prontos para prospectar, fazer follow-up, recuperar clientes, quebrar objeções e fechar vendas pelo WhatsApp.">
 
-/* input pequeno na toolbar */
-.bulk-input{width:64px;padding:5px 8px;border:1px solid var(--ln);border-radius:6px;text-align:center;font-size:12.5px}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-/* Ocultar cabeçalho e KPIs quando na planilha */
-body.view-planilha header,
-body.view-planilha .kpis { display: none !important; }
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-@media(max-width:800px){aside{display:none}.search{width:100%;max-width:none;order:5}.kpis{padding:12px 16px 0}.board{padding:12px 16px 16px}.sheet-wrap,.stats-wrap,.list{padding:8px}}
-</style>
+    <style>
+        :root {
+            --bg-dark: #070b09;
+            --bg-card: #101914;
+            --bg-panel: #15221b;
+            --green: #25D366;
+            --green-light: #98FFD8;
+            --green-dark: #128C4A;
+            --orange: #FF7043;
+            --text-main: #f4f7f5;
+            --text-muted: #a6b2aa;
+            --border: rgba(152,255,216,0.14);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.7;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 50% 0%, #14271c 0%, #070b09 55%);
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 22px;
+        }
+
+        .section {
+            padding: 85px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .section-title h2 {
+            font-size: 2.1rem;
+            line-height: 1.25;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .highlight {
+            color: var(--green-light);
+        }
+
+        .eyebrow {
+            display: inline-block;
+            color: var(--green-light);
+            background: rgba(37,211,102,0.09);
+            border: 1px solid rgba(37,211,102,0.25);
+            border-radius: 50px;
+            padding: 8px 18px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        /* HERO */
+
+        header {
+            padding: 55px 0 75px;
+            text-align: center;
+        }
+
+        .brand {
+            display: inline-block;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .brand span {
+            color: var(--green);
+        }
+
+        .hero-title {
+            max-width: 950px;
+            margin: 0 auto 22px;
+            font-size: clamp(2.1rem, 5vw, 3.7rem);
+            line-height: 1.12;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .hero-subtitle {
+            max-width: 760px;
+            margin: 0 auto 30px;
+            font-size: 1.13rem;
+            color: #c2cec5;
+        }
+
+        .hero-subtitle strong {
+            color: var(--green-light);
+        }
+
+        .hero-visual {
+            max-width: 850px;
+            margin: 45px auto 35px;
+            padding: 35px;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            background:
+                linear-gradient(145deg, rgba(37,211,102,0.10), rgba(15,25,19,0.95));
+            box-shadow: 0 25px 70px rgba(0,0,0,0.35);
+        }
+
+        .visual-top {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            color: var(--green-light);
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .whatsapp-icon {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 22px;
+            border-radius: 50%;
+            background: var(--green);
+            color: #06230f;
+            font-size: 2rem;
+            font-weight: 900;
+            box-shadow: 0 0 35px rgba(37,211,102,0.25);
+        }
+
+        .script-preview {
+            max-width: 570px;
+            margin: 0 auto;
+            padding: 20px;
+            border-radius: 14px;
+            background: #16251c;
+            border: 1px solid rgba(152,255,216,0.12);
+            text-align: left;
+        }
+
+        .script-label {
+            color: var(--green-light);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .script-message {
+            color: #e8f1eb;
+            font-size: 0.96rem;
+        }
+
+        .script-message strong {
+            color: var(--green-light);
+        }
+
+        .script-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 18px;
+            padding-top: 13px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            color: #829489;
+            font-size: 0.75rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 30px 0;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            padding: 12px 19px;
+            border-radius: 10px;
+            color: #dce8df;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .stat strong {
+            color: var(--green-light);
+        }
+
+        /* BOTÕES */
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            max-width: 470px;
+            padding: 19px 25px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(45deg, #19b956, #31e477);
+            color: #06230f;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-align: center;
+            text-decoration: none;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 0 28px rgba(37,211,102,0.22);
+            transition: 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.08);
+            box-shadow: 0 0 40px rgba(37,211,102,0.38);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--green);
+            color: var(--green-light);
+            box-shadow: none;
+        }
+
+        /* PROBLEMAS */
+
+        .problem-section {
+            background: #0b100d;
+            border-top: 1px solid #1b2a20;
+            border-bottom: 1px solid #1b2a20;
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .problem-card {
+            padding: 23px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-left: 3px solid var(--orange);
+        }
+
+        .problem-card h3 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .problem-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .problem-icon {
+            font-size: 1.35rem;
+            margin-bottom: 10px;
+        }
+
+        .problem-conclusion {
+            text-align: center;
+            max-width: 780px;
+            margin: 40px auto 0;
+            font-size: 1.15rem;
+            color: #d9e5dc;
+        }
+
+        /* SOLUÇÃO */
+
+        .solution-box {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            background: linear-gradient(145deg, #14251a, #0d1510);
+            border: 1px solid rgba(37,211,102,0.25);
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .solution-box h2 {
+            font-size: 2rem;
+            margin-bottom: 18px;
+        }
+
+        .solution-box p {
+            color: #c2cec5;
+            margin-bottom: 25px;
+        }
+
+        .big-number {
+            color: var(--green);
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(4rem, 12vw, 7rem);
+            font-weight: 900;
+            line-height: 1;
+            text-shadow: 0 0 40px rgba(37,211,102,0.18);
+        }
+
+        .number-caption {
+            color: var(--green-light);
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 10px 0 25px;
+        }
+
+        /* CATEGORIAS */
+
+        .categories-section {
+            background: #0b100d;
+            border-top: 1px solid #1b2a20;
+            border-bottom: 1px solid #1b2a20;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .category-card {
+            position: relative;
+            padding: 27px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            transition: 0.3s;
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(37,211,102,0.55);
+        }
+
+        .category-card:last-child {
+            grid-column: 1 / -1;
+        }
+
+        .category-number {
+            color: rgba(152,255,216,0.22);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.7rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 15px;
+        }
+
+        .category-card h3 {
+            color: var(--green-light);
+            font-size: 1.15rem;
+            margin-bottom: 10px;
+        }
+
+        .category-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 17px;
+        }
+
+        .category-count {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(37,211,102,0.10);
+            border-radius: 6px;
+            color: var(--green-light);
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+
+        /* PARA QUEM */
+
+        .audience-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .audience-item {
+            padding: 22px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            color: #dce6df;
+            font-size: 0.91rem;
+        }
+
+        .check {
+            color: var(--green);
+            font-weight: 900;
+            margin-right: 8px;
+        }
+
+        /* COMO FUNCIONA */
+
+        .how-section {
+            background: #0b100d;
+            border-top: 1px solid #1b2a20;
+            border-bottom: 1px solid #1b2a20;
+        }
+
+        .steps {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .step {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            padding: 22px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .step:last-child {
+            border-bottom: none;
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 43px;
+            height: 43px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(37,211,102,0.12);
+            border: 1px solid rgba(37,211,102,0.35);
+            border-radius: 50%;
+            color: var(--green-light);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+        }
+
+        .step-content h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .step-content p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* BENEFÍCIOS */
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .benefit {
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: #dce6df;
+        }
+
+        .benefit strong {
+            color: var(--green-light);
+        }
+
+        /* OFERTA */
+
+        .offer-section {
+            background:
+                radial-gradient(circle at center, #163522 0%, #070b09 75%);
+            text-align: center;
+        }
+
+        .offer-card {
+            max-width: 620px;
+            margin: 0 auto;
+            padding: 42px 35px;
+            background: linear-gradient(145deg, #121d16, #0b100d);
+            border: 2px solid var(--green);
+            border-radius: 20px;
+            box-shadow: 0 0 60px rgba(37,211,102,0.12);
+        }
+
+        .offer-tag {
+            display: inline-block;
+            background: rgba(37,211,102,0.13);
+            color: var(--green-light);
+            border: 1px solid rgba(37,211,102,0.3);
+            padding: 7px 16px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .offer-card h2 {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .offer-description {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+
+        .old-price {
+            color: #7b8980;
+            font-size: 1.2rem;
+            text-decoration: line-through;
+        }
+
+        .price-label {
+            color: #d7e4da;
+            font-size: 1rem;
+            margin-top: 12px;
+        }
+
+        .new-price {
+            color: var(--green-light);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 4.8rem;
+            line-height: 1.15;
+            font-weight: 900;
+            margin: 4px 0 15px;
+        }
+
+        .payment-note {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 25px;
+        }
+
+        .offer-list {
+            text-align: left;
+            list-style: none;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.035);
+            border-radius: 10px;
+        }
+
+        .offer-list li {
+            padding: 8px 0;
+            color: #dce6df;
+            font-size: 0.92rem;
+        }
+
+        .offer-list li span {
+            color: var(--green);
+            font-weight: 900;
+            margin-right: 9px;
+        }
+
+        .security {
+            margin-top: 25px;
+            color: #8da095;
+            font-size: 0.8rem;
+        }
+
+        /* FINAL CTA */
+
+        .final-cta {
+            text-align: center;
+            padding: 80px 0;
+        }
+
+        .final-cta h2 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            max-width: 800px;
+            margin: 0 auto 18px;
+        }
+
+        .final-cta p {
+            color: var(--text-muted);
+            max-width: 650px;
+            margin: 0 auto 28px;
+        }
+
+        footer {
+            padding: 35px 0;
+            text-align: center;
+            background: #030604;
+            border-top: 1px solid #17231b;
+            color: #68756c;
+            font-size: 0.78rem;
+        }
+
+        footer strong {
+            color: var(--green-light);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* RESPONSIVO */
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 65px 0;
+            }
+
+            .section-title h2 {
+                font-size: 1.65rem;
+            }
+
+            .hero-title {
+                font-size: 2.15rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+
+            .hero-visual {
+                padding: 22px 16px;
+            }
+
+            .problem-grid,
+            .categories-grid,
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-card:last-child {
+                grid-column: auto;
+            }
+
+            .audience-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .solution-box {
+                padding: 28px 20px;
+            }
+
+            .offer-card {
+                padding: 32px 20px;
+            }
+
+            .offer-card h2 {
+                font-size: 1.65rem;
+            }
+
+            .new-price {
+                font-size: 4rem;
+            }
+
+            .final-cta h2 {
+                font-size: 1.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .audience-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-title {
+                font-size: 1.85rem;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .stat {
+                width: 100%;
+                max-width: 270px;
+            }
+
+            .script-footer {
+                font-size: 0.65rem;
+            }
+
+            .step {
+                gap: 13px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-<aside>
-  <div class="logo"><i>🎓</i>CRM Alunos</div>
-  <nav>
-    <button id="nv-funil">▦ Funil de vendas</button>
-    <button id="nv-planilha">▤ Planilha</button>
-    <button id="nv-stats">📊 Estatísticas</button>
-    <button id="nv-lista">☰ Contatos</button>
-  </nav>
-  <div class="conn"><span class="dot" id="dot"></span><span id="cs">Modo demonstração</span></div>
-</aside>
-<main>
-  <header>
-    <h1 id="ttl">Funil de vendas</h1>
-    <input class="search" id="q" type="search" placeholder="Buscar por nome, telefone ou plano" aria-label="Buscar">
-    <button class="btn" id="cfg">Conectar planilha</button>
-    <button class="btn pr" id="new">+ Novo lead</button>
-  </header>
-  <div class="kpis" id="kpis"></div>
-  <section class="board" id="board"></section>
 
-  <!-- PLANILHA -->
-  <section class="sheet-wrap" id="sheet-view" hidden>
-    <div class="sheet-toolbar">
-      <button class="btn sm" id="sheet-add-row">+ 1 linha</button>
-      <button class="btn sm" id="sheet-add-100">+ 100 linhas</button>
-      <input class="bulk-input" id="sheet-bulk-qty" type="number" min="1" max="1000" value="50" aria-label="Quantidade de linhas">
-      <button class="btn sm" id="sheet-add-bulk">+ adicionar</button>
-      <button class="btn sm" id="sheet-paste-hint" title="Clique numa célula e cole com Ctrl+V">📋 Colar do Sheets</button>
-      <button class="btn sm" id="sheet-clear" style="color:#dc2626">Limpar tudo</button>
-      <span class="hint">Cole (Ctrl+V) linhas copiadas do Sheets em qualquer célula — elas são adicionadas automaticamente.</span>
-    </div>
-    <div class="sheet-scroll">
-      <table class="sheet" id="sheet-table">
-        <colgroup>
-          <col class="col-num">
-          <col class="col-nome">
-          <col class="col-tel">
-          <col class="col-plano">
-          <col class="col-etapa">
-          <col class="col-obs">
-          <col class="col-data">
-          <col class="col-acoes">
-        </colgroup>
-        <thead>
-          <tr>
-            <th class="rowhead">#</th>
-            <th>Nome</th>
-            <th>Telefone</th>
-            <th>Plano</th>
-            <th>Etapa</th>
-            <th>Observações</th>
-            <th>Criado em</th>
-            <th>Ações</th>
-          </tr>
-        </thead>
-        <tbody id="sheet-body"></tbody>
-      </table>
-    </div>
-  </section>
+    <!-- HERO -->
+    <header>
+        <div class="container">
 
-  <!-- ESTATÍSTICAS -->
-  <section class="stats-wrap" id="stats-view" hidden>
-    <div class="stats-grid" id="stats-grid"></div>
-  </section>
+            <div class="brand">WHATSAPP <span>SALES 500</span></div>
 
-  <section class="list" id="list" hidden>
-    <div class="wrapx">
-      <table>
-        <thead><tr><th>Nome</th><th>Telefone</th><th>Plano</th><th>Etapa</th><th>Criado em</th></tr></thead>
-        <tbody id="tb"></tbody>
-      </table>
-    </div>
-  </section>
-</main>
+            <br>
 
-<!-- MODAL LEAD -->
-<dialog id="dl">
-  <form id="fm" method="dialog">
-    <h2 id="fh">Novo lead</h2>
-    <label>Nome do aluno<input id="f-nome" required></label>
-    <div class="row">
-      <label>Telefone<input id="f-tel" type="tel" placeholder="(47) 99999-9999" required></label>
-      <label>Etapa<select id="f-etapa"></select></label>
-    </div>
-    <label>Plano de interesse<select id="f-plano"></select></label>
-    <label>Informações do atendimento<textarea id="f-obs" placeholder="Horário preferido, nível, objeções, próximo contato…"></textarea></label>
-    <div class="acts">
-      <button type="button" class="btn dg" id="del" hidden>Excluir</button>
-      <button type="button" class="btn" id="cn">Cancelar</button>
-      <button class="btn pr">Salvar</button>
-    </div>
-  </form>
-</dialog>
+            <span class="eyebrow">500 scripts comerciais prontos para usar</span>
 
-<!-- MODAL CONEXÃO -->
-<dialog id="dc">
-  <form id="fc" method="dialog">
-    <h2>Conectar ao Google Sheets</h2>
-    <label>URL do Apps Script (termina em /exec)<input id="f-url" placeholder="https://script.google.com/macros/s/…/exec"></label>
-    <p class="hint">Deixe em branco para voltar ao modo demonstração (dados salvos só neste navegador).</p>
-    <div class="acts"><button type="button" class="btn" id="cn2">Cancelar</button><button class="btn pr">Salvar conexão</button></div>
-  </form>
-</dialog>
+            <h1 class="hero-title">
+                Pare de perder vendas por não saber
+                <span class="highlight">o que escrever no WhatsApp.</span>
+            </h1>
 
-<div id="toast" role="status"></div>
+            <p class="hero-subtitle">
+                Tenha as palavras certas para cada etapa da venda.
+                <strong>Prospecte, faça follow-up, recupere clientes e conduza negociações com mais segurança.</strong>
+            </p>
 
-<script>
-/* ================= CONFIG ================= */
-const STAGES=[
-  {id:'Novo contato',c:'#6366f1'},
-  {id:'Em atendimento',c:'#0ea5e9'},
-  {id:'Proposta enviada',c:'#f59e0b'},
-  {id:'Matriculado',c:'#16a34a'},
-  {id:'Perdido',c:'#94a3b8'}
-];
-const PLANS=['Inglês Regular','Intensivo','Conversação','Business English','Kids & Teens','Preparatório IELTS/TOEFL'];
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let leads=[],view='funil',editing=null;
+            <div class="hero-visual">
 
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
-function status(t,k){$('#cs').textContent=t;$('#dot').className='dot '+(k||'')}
-const url=()=>get('crm_api')||'';
+                <div class="visual-top">
+                    <span>●</span>
+                    SUA BIBLIOTECA DE MENSAGENS COMERCIAIS
+                </div>
 
-/* ================= REMOTE ================= */
-async function remote(body){
-  const r=await fetch(url(),{method:'POST',body:JSON.stringify(body)});
-  if(!r.ok)throw new Error(r.status);
-  return r.json();
-}
-async function load(){
-  if(!url()){
-    try{leads=JSON.parse(get('crm_demo')||'null')}catch(e){leads=null}
-    if(!leads){const d=new Date().toISOString();leads=[
-      {id:'a1',nome:'Mariana Souza',telefone:'(47) 99123-4567',plano:'Intensivo',etapa:'Novo contato',obs:'Quer começar em novembro, aulas à noite.',criado:d},
-      {id:'a2',nome:'Carlos Eduardo Lima',telefone:'(47) 98877-1020',plano:'Business English',etapa:'Em atendimento',obs:'Precisa de inglês para reuniões. Agendar aula experimental.',criado:d},
-      {id:'a3',nome:'Ana Beatriz Rocha',telefone:'(47) 99654-3210',plano:'Kids & Teens',etapa:'Proposta enviada',obs:'Filha de 11 anos, nível iniciante.',criado:d}]}
-    status('Modo demonstração');render();return;
-  }
-  status('Sincronizando…');
-  try{
-    const r=await fetch(url());
-    leads=(await r.json()).leads||[];
-    status('Conectado ao Google Sheets','ok');
-  }catch(e){status('Falha na conexão','err');toast('Não foi possível ler a planilha. Verifique a URL e a implantação.')}
-  render();
-}
-async function persist(op,lead){
-  if(!url()){set('crm_demo',JSON.stringify(leads));return}
-  try{await remote({action:op,lead});status('Conectado ao Google Sheets','ok')}
-  catch(e){status('Falha ao salvar','err');toast('Erro ao salvar na planilha.')}
-}
-function persistAll(){set('crm_demo',JSON.stringify(leads))}
+                <div class="whatsapp-icon">W</div>
 
-/* ================= HELPERS ================= */
-function match(l){const q=$('#q').value.trim().toLowerCase();return !q||[l.nome,l.telefone,l.plano,l.obs].join(' ').toLowerCase().includes(q)}
-function ini(n){return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]).join('').toUpperCase()}
-function wa(t){let d=String(t).replace(/\D/g,'');if(d.length<10)return '';if(d.length<=11)d='55'+d;return 'https://wa.me/'+d}
-function fmt(d){const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('pt-BR')}
-function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+                <div class="script-preview">
+                    <div class="script-label">EXEMPLO DE SCRIPT • PRIMEIRA ABORDAGEM</div>
 
-/* ================= RENDER GERAL ================= */
-function render(){
-  renderKpis();
-  $('#board').hidden=view!=='funil';
-  $('#list').hidden=view!=='lista';
-  $('#sheet-view').hidden=view!=='planilha';
-  $('#stats-view').hidden=view!=='stats';
-  
-  // Esconde header e KPIs na tela de planilha
-  if(view==='planilha'){
-    document.body.classList.add('view-planilha');
-  }else{
-    document.body.classList.remove('view-planilha');
-  }
+                    <p class="script-message">
+                        Olá, [nome]! Tudo bem?
 
-  if(view==='funil')renderBoard();
-  if(view==='lista')renderList();
-  if(view==='planilha')renderSheet();
-  if(view==='stats')renderStats();
-}
-function renderKpis(){
-  const mat=leads.filter(l=>l.etapa==='Matriculado').length;
-  const ativos=leads.filter(l=>l.etapa!=='Matriculado'&&l.etapa!=='Perdido').length;
-  $('#kpis').innerHTML=[[leads.length,'Total de leads'],[ativos,'Em andamento'],[mat,'Matriculados'],[leads.length?Math.round(mat/leads.length*100)+'%':'0%','Taxa de conversão']]
-    .map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
-}
+                        Meu nome é [seu nome] e estou entrando em contato porque acredito que podemos ajudar você com [benefício ou solução].
 
-/* ================= FUNIL ================= */
-function renderBoard(){
-  const vis=leads.filter(match);
-  $('#board').innerHTML=STAGES.map(s=>{
-    const cs=vis.filter(l=>l.etapa===s.id);
-    return `<div class="col" data-s="${esc(s.id)}" style="--c:${s.c}"><div class="ch">${esc(s.id)}<em>${cs.length}</em></div><div class="cards">${
-      cs.map(card).join('')||'<div class="empty">Arraste um lead para cá</div>'}</div></div>`}).join('');
-}
-function card(l){
-  const w=wa(l.telefone);
-  return `<div class="card" draggable="true" data-id="${esc(l.id)}">
-  <div class="top"><div class="av">${esc(ini(l.nome))}</div><div style="min-width:0"><div class="nm">${esc(l.nome)}</div><div class="ph">${esc(l.telefone)}</div></div></div>
-  <span class="tag">${esc(l.plano||'Sem plano')}</span>
-  ${l.obs?`<div class="ob">${esc(l.obs)}</div>`:''}
-  <div class="ft"><span>${fmt(l.criado)}</span>${w?`<a class="wa" href="${w}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div></div>`;
-}
+                        Posso te explicar rapidamente como funciona?
+                    </p>
 
-/* drag & drop */
-let dragId=null;
-$('#board').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)});
-$('#board').addEventListener('dragend',()=>{dragId=null;render()});
-$('#board').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(!c)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'));c.classList.add('over')});
-$('#board').addEventListener('drop',e=>{
-  const c=e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();
-  const l=leads.find(x=>x.id===dragId);
-  if(l&&l.etapa!==c.dataset.s){l.etapa=c.dataset.s;persist('upsert',l);toast('Movido para '+l.etapa)}
-});
-$('#board').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.card');if(c)openForm(c.dataset.id)});
+                    <div class="script-footer">
+                        <span>WHATSAPP SALES 500</span>
+                        <span>Script pronto para personalizar</span>
+                    </div>
+                </div>
 
-/* ================= LISTA ================= */
-function renderList(){
-  const vis=leads.filter(match);
-  $('#tb').innerHTML=vis.map(l=>{const s=STAGES.find(x=>x.id===l.etapa)||STAGES[0];
-    return `<tr data-id="${esc(l.id)}"><td><b>${esc(l.nome)}</b></td><td>${esc(l.telefone)}</td><td>${esc(l.plano)}</td><td><span class="pill" style="--c:${s.c}">${esc(s.id)}</span></td><td>${fmt(l.criado)}</td></tr>`}).join('')
-    ||'<tr><td colspan="5" class="empty">Nenhum lead encontrado.</td></tr>';
-}
-$('#tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)openForm(r.dataset.id)});
+            </div>
 
-/* ================= PLANILHA ================= */
-function renderSheet(){
-  const tbody=$('#sheet-body');
-  tbody.innerHTML='';
-  leads.forEach((l,i)=>tbody.appendChild(sheetRow(l,i)));
-}
-function sheetRow(l,i){
-  const tr=document.createElement('tr');
-  tr.dataset.id=l.id;
-  const stageOpts=STAGES.map(s=>`<option ${s.id===l.etapa?'selected':''}>${esc(s.id)}</option>`).join('');
-  const planOpts=PLANS.map(p=>`<option ${p===l.plano?'selected':''}>${esc(p)}</option>`).join('')+(PLANS.includes(l.plano)?'':`<option selected>${esc(l.plano||'')}</option>`);
-  tr.innerHTML=`
-    <td class="rowhead">${i+1}</td>
-    <td><input data-field="nome" value="${esc(l.nome)}" placeholder="Nome"></td>
-    <td><input data-field="telefone" value="${esc(l.telefone)}" placeholder="(00) 00000-0000"></td>
-    <td><select data-field="plano">${planOpts}</select></td>
-    <td><select data-field="etapa">${stageOpts}</select></td>
-    <td><input data-field="obs" value="${esc(l.obs||'')}" placeholder="Observações"></td>
-    <td><input data-field="criado" value="${esc(fmt(l.criado))}" placeholder="dd/mm/aaaa"></td>
-    <td><div class="row-actions"><button title="Editar no modal" data-act="edit">✏️</button><button title="Excluir" data-act="del">🗑️</button></div></td>`;
-  tr.querySelectorAll('input,select').forEach(el=>{
-    el.addEventListener('change',()=>{
-      const f=el.dataset.field;
-      let v=el.value;
-      if(f==='criado'){
-        const m=v.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-        if(m){v=new Date(m[3],m[2]-1,m[1]).toISOString()}else{v=new Date().toISOString()}
-      }
-      l[f]=v;
-      persistAll();
-      if(url())persist('upsert',l);
-      renderKpis();
-      toast('Linha salva');
-    });
-  });
-  tr.querySelector('[data-act="edit"]').onclick=()=>openForm(l.id);
-  tr.querySelector('[data-act="del"]').onclick=async()=>{
-    if(!confirm('Excluir esta linha?'))return;
-    leads=leads.filter(x=>x.id!==l.id);persistAll();render();await persist('delete',l);toast('Linha excluída');
-  };
-  return tr;
-}
+            <div class="hero-stats">
+                <div class="stat"><strong>500</strong> scripts comerciais</div>
+                <div class="stat"><strong>5</strong> categorias estratégicas</div>
+                <div class="stat"><strong>Notion</strong> biblioteca digital</div>
+            </div>
 
-/* ===== ADICIONAR LINHAS ===== */
-function addRows(qty){
-  qty=Math.max(1,Math.min(1000,parseInt(qty,10)||1));
-  const created=[];
-  for(let i=0;i<qty;i++){
-    const l={id:newId(),nome:'',telefone:'',plano:PLANS[0],etapa:STAGES[0].id,obs:'',criado:new Date().toISOString()};
-    leads.push(l);created.push(l);
-    if(url())persist('upsert',l);
-  }
-  persistAll();
-  renderSheet();
-  renderKpis();
-  if(qty<=5){
-    const first=created[0];
-    const input=$('#sheet-body').querySelector(`tr[data-id="${first.id}"] input[data-field="nome"]`);
-    if(input){input.focus();input.scrollIntoView({block:'center'})}
-  }else{
-    const first=created[0];
-    const row=$('#sheet-body').querySelector(`tr[data-id="${first.id}"]`);
-    if(row)row.scrollIntoView({block:'center'});
-  }
-  toast(`${qty} linha(s) adicionada(s)`);
-}
-$('#sheet-add-row').onclick=()=>addRows(1);
-$('#sheet-add-100').onclick=()=>addRows(100);
-$('#sheet-add-bulk').onclick=()=>addRows($('#sheet-bulk-qty').value);
-$('#sheet-clear').onclick=()=>{
-  if(!confirm('Apagar TODOS os leads? Isso não pode ser desfeito.'))return;
-  leads=[];persistAll();render();toast('Planilha limpa');
-};
-$('#sheet-paste-hint').onclick=()=>{toast('Clique numa célula da planilha e cole com Ctrl+V')};
+            <a href="#oferta" class="btn">QUERO TER ACESSO AOS 500 SCRIPTS</a>
 
-/* ===== COLAR DO SHEETS ===== */
-document.addEventListener('paste',e=>{
-  if(view!=='planilha')return;
-  const active=document.activeElement;
-  if(!active||!(active.tagName==='INPUT'||active.tagName==='SELECT'))return;
-  const text=(e.clipboardData||window.clipboardData).getData('text');
-  if(!text||!text.includes('\t'))return;
-  e.preventDefault();
-  const rows=text.replace(/\r/g,'').split('\n').filter(r=>r.trim()!=='').map(r=>r.split('\t'));
-  const tr=active.closest('tr');
-  const startId=tr?.dataset.id;
-  const startIdx=leads.findIndex(x=>x.id===startId);
-  const fieldOrder=['nome','telefone','plano','etapa','obs','criado'];
-  const startField=active.dataset.field;
-  const startCol=Math.max(0,fieldOrder.indexOf(startField));
-
-  let added=0,updated=0;
-  rows.forEach((cols,r)=>{
-    let lead;
-    if(r===0 && startIdx>=0 && startCol>0){
-      lead=leads[startIdx];
-    }else{
-      lead={id:newId(),criado:new Date().toISOString()};
-      leads.push(lead);added++;
-    }
-    cols.forEach((val,c)=>{
-      const f=fieldOrder[startCol+c];
-      if(!f)return;
-      let v=val.trim();
-      if(f==='criado'){
-        const m=v.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-        if(m)v=new Date(m[3],m[2]-1,m[1]).toISOString();
-        else if(!v)return;
-        else v=new Date().toISOString();
-      }
-      if(f==='etapa' && !STAGES.some(s=>s.id===v)){
-        const found=STAGES.find(s=>s.id.toLowerCase().includes(v.toLowerCase()));
-        v=found?found.id:STAGES[0].id;
-      }
-      lead[f]=v;
-    });
-    if(r===0 && startIdx>=0 && startCol>0)updated++;
-    else if(url())persist('upsert',lead);
-  });
-  persistAll();
-  render();
-  toast(`Colado: ${added} nova(s) linha(s)${updated?', 1 atualizada':''}`);
-});
-
-/* ================= ESTATÍSTICAS ================= */
-function renderStats(){
-  const total=leads.length||1;
-  const byStage=STAGES.map(s=>({...s,n:leads.filter(l=>l.etapa===s.id).length}));
-  const byPlan={};
-  leads.forEach(l=>{byPlan[l.plano||'Sem plano']=(byPlan[l.plano||'Sem plano']||0)+1});
-  const plans=Object.entries(byPlan).sort((a,b)=>b[1]-a[1]);
-  const mat=leads.filter(l=>l.etapa==='Matriculado').length;
-  const perd=leads.filter(l=>l.etapa==='Perdido').length;
-  const ativos=leads.filter(l=>l.etapa!=='Matriculado'&&l.etapa!=='Perdido').length;
-  const conv=leads.length?Math.round(mat/leads.length*100):0;
-
-  const donutSegs=byStage.filter(s=>s.n>0);
-  let acc=0;
-  const stops=donutSegs.map(s=>{
-    const start=acc, end=acc+s.n/total*100; acc=end;
-    return `${s.c} ${start}% ${end}%`;
-  }).join(', ');
-
-  const maxStage=Math.max(...byStage.map(s=>s.n),1);
-  const barsStage=byStage.map(s=>`
-    <div class="bar-row">
-      <span class="lbl">${esc(s.id)}</span>
-      <div class="track"><div class="fill" style="width:${s.n/maxStage*100}%;background:${s.c}">${s.n>0?s.n:''}</div></div>
-      <span class="val">${s.n}</span>
-    </div>`).join('');
-
-  const maxPlan=plans.length?plans[0][1]:1;
-  const barsPlan=plans.map(([p,n])=>`
-    <div class="bar-row">
-      <span class="lbl">${esc(p)}</span>
-      <div class="track"><div class="fill" style="width:${n/maxPlan*100}%;background:var(--br)">${n}</div></div>
-      <span class="val">${n}</span>
-    </div>`).join('')||'<div class="empty">Sem dados.</div>';
-
-  const rank=plans.slice(0,5).map(([p,n],i)=>`
-    <div class="rank-item"><span class="pos ${i===0?'gold':''}">${i+1}</span><span class="nm2">${esc(p)}</span><span class="qtd">${n}</span></div>`).join('')||'<div class="empty">Sem dados.</div>';
-
-  const byMonth={};
-  leads.forEach(l=>{const d=new Date(l.criado);if(isNaN(d))return;const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');byMonth[k]=(byMonth[k]||0)+1});
-  const months=Object.entries(byMonth).sort();
-  const maxM=Math.max(...months.map(m=>m[1]),1);
-  const barsMonth=months.map(([k,n])=>{
-    const [y,m]=k.split('-');
-    return `<div class="bar-row"><span class="lbl">${m}/${y.slice(2)}</span><div class="track"><div class="fill" style="width:${n/maxM*100}%;background:#0ea5e9">${n}</div></div><span class="val">${n}</span></div>`;
-  }).join('')||'<div class="empty">Sem dados.</div>';
-
-  $('#stats-grid').innerHTML=`
-    <div class="panel">
-      <h3>Visão geral</h3>
-      <div class="mini-grid">
-        <div class="big-stat"><b>${leads.length}</b><span>Total de leads</span></div>
-        <div class="big-stat"><b>${ativos}</b><span>Em andamento</span></div>
-        <div class="big-stat" style="color:var(--ok)"><b>${mat}</b><span>Matriculados</span></div>
-        <div class="big-stat" style="color:var(--err)"><b>${perd}</b><span>Perdidos</span></div>
-      </div>
-    </div>
-    <div class="panel">
-      <h3>Taxa de conversão</h3>
-      <div class="big-stat"><b style="color:var(--br)">${conv}%</b><span>matriculados / total</span></div>
-      <div class="bar-row" style="margin-top:14px">
-        <div class="track"><div class="fill" style="width:${conv}%;background:var(--ok)">${conv}%</div></div>
-      </div>
-    </div>
-    <div class="panel">
-      <h3>Leads por etapa</h3>
-      <div class="donut-wrap">
-        <div class="donut" style="background:conic-gradient(${stops||'#eef2fa 0% 100%'})">
-          <div class="donut-center"><div><b>${leads.length}</b><span>leads</span></div></div>
         </div>
-        <div class="legend">${byStage.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.id)}: <b>${s.n}</b></span>`).join('')}</div>
-      </div>
-    </div>
-    <div class="panel">
-      <h3>Barras por etapa</h3>
-      <div class="sub">Distribuição absoluta no funil</div>
-      ${barsStage}
-    </div>
-    <div class="panel">
-      <h3>Leads por plano</h3>
-      <div class="sub">Planos de interesse</div>
-      ${barsPlan}
-    </div>
-    <div class="panel">
-      <h3>Ranking de planos</h3>
-      <div class="sub">Top 5 mais procurados</div>
-      <div class="rank-list">${rank}</div>
-    </div>
-    <div class="panel">
-      <h3>Leads por mês</h3>
-      <div class="sub">Volume de cadastros por mês</div>
-      ${barsMonth}
-    </div>
-    <div class="panel">
-      <h3>Resumo rápido</h3>
-      <div class="mini-grid" style="grid-template-columns:1fr">
-        <div class="big-stat"><b>${leads.length?Math.round(leads.length/12):0}</b><span>média mensal (est.)</span></div>
-        <div class="big-stat"><b>${plans.length}</b><span>planos diferentes</span></div>
-        <div class="big-stat"><b>${leads.filter(l=>l.etapa==='Novo contato').length}</b><span>novos contatos (a atender)</span></div>
-      </div>
-    </div>`;
-}
+    </header>
 
-/* ================= FORM MODAL ================= */
-$('#f-etapa').innerHTML=STAGES.map(s=>`<option>${esc(s.id)}</option>`).join('');
-$('#f-plano').innerHTML=PLANS.map(p=>`<option>${esc(p)}</option>`).join('');
-function openForm(id){
-  editing=leads.find(l=>l.id===id)||null;
-  $('#fh').textContent=editing?'Editar lead':'Novo lead';
-  $('#del').hidden=!editing;
-  const l=editing||{nome:'',telefone:'',plano:PLANS[0],etapa:STAGES[0].id,obs:''};
-  $('#f-nome').value=l.nome;$('#f-tel').value=l.telefone;$('#f-plano').value=l.plano;$('#f-etapa').value=l.etapa;$('#f-obs').value=l.obs||'';
-  $('#dl').showModal();
-}
-$('#fm').addEventListener('submit',async()=>{
-  const d={nome:$('#f-nome').value.trim(),telefone:$('#f-tel').value.trim(),plano:$('#f-plano').value,etapa:$('#f-etapa').value,obs:$('#f-obs').value.trim()};
-  if(editing){Object.assign(editing,d);await persist('upsert',editing)}
-  else{const l={id:newId(),criado:new Date().toISOString(),...d};leads.unshift(l);await persist('upsert',l)}
-  persistAll();render();toast('Lead salvo');
-});
-$('#del').onclick=async()=>{
-  if(!editing||!confirm('Excluir este lead?'))return;
-  const l=editing;leads=leads.filter(x=>x.id!==l.id);$('#dl').close();persistAll();render();await persist('delete',l);toast('Lead excluído');
-};
-$('#cn').onclick=()=>$('#dl').close();
-$('#new').onclick=()=>openForm(null);
+    <!-- PROBLEMAS -->
+    <section class="section problem-section">
+        <div class="container">
 
-/* ================= CONEXÃO ================= */
-$('#cfg').onclick=()=>{$('#f-url').value=url();$('#dc').showModal()};
-$('#cn2').onclick=()=>$('#dc').close();
-$('#fc').addEventListener('submit',()=>{
-  const v=$('#f-url').value.trim();
-  if(v)set('crm_api',v);else try{localStorage.removeItem('crm_api')}catch(e){}
-  load();
-});
+            <div class="section-title">
+                <span class="eyebrow">VOCÊ JÁ PASSOU POR ISSO?</span>
 
-/* ================= NAVEGAÇÃO ================= */
-const titles={funil:'Funil de vendas',planilha:'Planilha de leads',stats:'Estatísticas',lista:'Contatos'};
-function nav(v){
-  view=v;
-  ['funil','planilha','stats','lista'].forEach(k=>{
-    const b=$('#nv-'+k);if(b)b.className=k===v?'on':'';
-  });
-  $('#ttl').textContent=titles[v]||'CRM';
-  render();
-}
-$('#nv-funil').onclick=()=>nav('funil');
-$('#nv-planilha').onclick=()=>nav('planilha');
-$('#nv-stats').onclick=()=>nav('stats');
-$('#nv-lista').onclick=()=>nav('lista');
-$('#q').addEventListener('input',render);
+                <h2>
+                    Quantas oportunidades você já perdeu
+                    <span class="highlight">por não saber o que responder?</span>
+                </h2>
 
-load();
-</script>
+                <p>
+                    Você sabe que precisa vender. Mas, quando chega a hora de escrever,
+                    cada mensagem parece um desafio.
+                </p>
+            </div>
+
+            <div class="problem-grid">
+
+                <div class="problem-card">
+                    <div class="problem-icon">💬</div>
+                    <h3>Não sabe como começar?</h3>
+                    <p>Fica sem saber como abordar alguém que nunca teve contato com você.</p>
+                </div>
+
+                <div class="problem-card">
+                    <div class="problem-icon">🤔</div>
+                    <h3>Tem medo de incomodar?</h3>
+                    <p>Não sabe como fazer follow-up sem parecer insistente ou inconveniente.</p>
+                </div>
+
+                <div class="problem-card">
+                    <div class="problem-icon">⏳</div>
+                    <h3>Suas conversas esfriam?</h3>
+                    <p>O cliente demonstra interesse, desaparece e você não sabe como retomar.</p>
+                </div>
+
+                <div class="problem-card">
+                    <div class="problem-icon">💸</div>
+                    <h3>Não sabe contornar objeções?</h3>
+                    <p>Quando escuta "está caro" ou "vou pensar", não encontra bons argumentos.</p>
+                </div>
+
+                <div class="problem-card">
+                    <div class="problem-icon">📉</div>
+                    <h3>Perde o momento da venda?</h3>
+                    <p>Tem dificuldade para conduzir a conversa até o próximo passo.</p>
+                </div>
+
+                <div class="problem-card">
+                    <div class="problem-icon">⌛</div>
+                    <h3>Perde tempo escrevendo?</h3>
+                    <p>Gasta minutos pensando em cada mensagem que poderia enviar.</p>
+                </div>
+
+            </div>
+
+            <p class="problem-conclusion">
+                Você não precisa improvisar cada mensagem.
+                <strong class="highlight">Precisa ter as palavras certas para cada situação comercial.</strong>
+            </p>
+
+        </div>
+    </section>
+
+    <!-- SOLUÇÃO -->
+    <section class="section">
+        <div class="container">
+
+            <div class="solution-box">
+
+                <span class="eyebrow">CONHEÇA A SOLUÇÃO</span>
+
+                <h2>WHATSAPP <span class="highlight">SALES 500</span></h2>
+
+                <div class="big-number">500</div>
+
+                <div class="number-caption">scripts comerciais prontos</div>
+
+                <p>
+                    Uma biblioteca comercial digital com 500 mensagens para você consultar,
+                    copiar, personalizar e enviar.
+
+                    Tudo organizado por situações reais do processo de vendas,
+                    para ajudar você a ganhar tempo, segurança e estratégia nas conversas.
+                </p>
+
+                <a href="#categorias" class="btn btn-secondary">
+                    CONHECER OS 500 SCRIPTS
+                </a>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CATEGORIAS -->
+    <section class="section categories-section" id="categorias">
+        <div class="container">
+
+            <div class="section-title">
+                <span class="eyebrow">O QUE VOCÊ VAI ENCONTRAR</span>
+
+                <h2>
+                    5 categorias.
+                    <span class="highlight">500 possibilidades de comunicação.</span>
+                </h2>
+
+                <p>
+                    Cada categoria foi organizada para atender a um momento específico
+                    da sua rotina comercial.
+                </p>
+            </div>
+
+            <div class="categories-grid">
+
+                <div class="category-card">
+                    <div class="category-number">01</div>
+
+                    <h3>Primeira abordagem</h3>
+
+                    <p>
+                        Para iniciar conversas, despertar interesse, prospectar novos clientes
+                        e criar oportunidades comerciais.
+                    </p>
+
+                    <span class="category-count">100 SCRIPTS</span>
+                </div>
+
+                <div class="category-card">
+                    <div class="category-number">02</div>
+
+                    <h3>Follow-up e acompanhamento</h3>
+
+                    <p>
+                        Para retomar conversas, acompanhar interessados, cobrar retornos
+                        com elegância e manter o cliente engajado.
+                    </p>
+
+                    <span class="category-count">100 SCRIPTS</span>
+                </div>
+
+                <div class="category-card">
+                    <div class="category-number">03</div>
+
+                    <h3>Recuperação de clientes</h3>
+
+                    <p>
+                        Para reativar contatos que desapareceram, recuperar oportunidades
+                        perdidas e voltar a conversar com antigos clientes.
+                    </p>
+
+                    <span class="category-count">100 SCRIPTS</span>
+                </div>
+
+                <div class="category-card">
+                    <div class="category-number">04</div>
+
+                    <h3>Quebra de objeções</h3>
+
+                    <p>
+                        Para responder dúvidas, contornar resistências e lidar com situações
+                        como "está caro", "vou pensar" e "preciso conversar com meu sócio".
+                    </p>
+
+                    <span class="category-count">100 SCRIPTS</span>
+                </div>
+
+                <div class="category-card">
+                    <div class="category-number">05</div>
+
+                    <h3>Fechamento de vendas</h3>
+
+                    <p>
+                        Para conduzir o cliente à decisão, apresentar o próximo passo,
+                        superar indecisões e finalizar negociações.
+                    </p>
+
+                    <span class="category-count">100 SCRIPTS</span>
+                </div>
+
+            </div>
+
+            <div style="text-align:center; margin-top:40px;">
+                <a href="#oferta" class="btn">QUERO ACESSAR A BIBLIOTECA</a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PARA QUEM É -->
+    <section class="section">
+        <div class="container">
+
+            <div class="section-title">
+                <span class="eyebrow">FEITO PARA QUEM VENDE</span>
+
+                <h2>
+                    O WhatsApp Sales 500 é para
+                    <span class="highlight">quem quer vender com mais segurança.</span>
+                </h2>
+            </div>
+
+            <div class="audience-grid">
+
+                <div class="audience-item">
+                    <span class="check">✓</span>
+                    Vendedores e consultores comerciais.
+                </div>
+
+                <div class="audience-item">
+                    <span class="check">✓</span>
+                    Iniciantes na área de vendas.
+                </div>
+
+                <div class="audience-item">
+                    <span class="check">✓</span>
+                    Empreendedores que vendem pelo WhatsApp.
+                </div>
+
+                <div class="audience-item">
+                    <span class="check">✓</span>
+                    Profissionais de prospecção e atendimento.
+                </div>
+
+                <div class="audience-item">
+                    <span class="check">✓</span>
+                    Quem sente que perde oportunidades nas conversas.
+                </div>
+
+                <div class="audience-item">
+                    <span class="check">✓</span>
+                    Quem deseja ganhar tempo e melhorar a comunicação.
+                </div>
+
+            </div>
+
+            <p style="text-align:center; color:var(--text-muted); max-width:750px; margin:35px auto 0;">
+                Não importa se você está começando ou se já trabalha com vendas há anos.
+                Ter uma boa mensagem para cada situação pode fazer diferença na sua abordagem.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section class="section how-section">
+        <div class="container">
+
+            <div class="section-title">
+                <span class="eyebrow">SIMPLES E PRÁTICO</span>
+
+                <h2>
+                    Como funciona o
+                    <span class="highlight">WhatsApp Sales 500?</span>
+                </h2>
+
+                <p>
+                    Você recebe acesso à biblioteca digital organizada no Notion.
+                    Encontre o que precisa e use na sua rotina.
+                </p>
+            </div>
+
+            <div class="steps">
+
+                <div class="step">
+                    <div class="step-number">1</div>
+
+                    <div class="step-content">
+                        <h3>Encontre a categoria</h3>
+                        <p>Escolha a situação que precisa resolver na sua conversa comercial.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+
+                    <div class="step-content">
+                        <h3>Escolha o script</h3>
+                        <p>Consulte as opções e selecione a mensagem mais adequada.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+
+                    <div class="step-content">
+                        <h3>Copie a mensagem</h3>
+                        <p>Utilize o texto como ponto de partida para sua comunicação.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">4</div>
+
+                    <div class="step-content">
+                        <h3>Personalize</h3>
+                        <p>Adapte o conteúdo ao perfil, à necessidade e ao contexto do cliente.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">5</div>
+
+                    <div class="step-content">
+                        <h3>Envie!</h3>
+                        <p>Tenha uma comunicação mais organizada e siga sua rotina comercial.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- BENEFÍCIOS -->
+    <section class="section">
+        <div class="container">
+
+            <div class="section-title">
+                <span class="eyebrow">SUA ROTINA COMERCIAL</span>
+
+                <h2>
+                    Menos tempo pensando.
+                    <span class="highlight">Mais tempo conversando.</span>
+                </h2>
+
+                <p>
+                    Tenha uma biblioteca de mensagens sempre à disposição
+                    para consultar quando precisar.
+                </p>
+            </div>
+
+            <div class="benefits-grid">
+
+                <div class="benefit">
+                    <strong>✓ Economize tempo</strong><br>
+                    Não comece cada mensagem do zero.
+                </div>
+
+                <div class="benefit">
+                    <strong>✓ Ganhe segurança</strong><br>
+                    Tenha referências para diferentes situações comerciais.
+                </div>
+
+                <div class="benefit">
+                    <strong>✓ Organize sua comunicação</strong><br>
+                    Encontre scripts separados por categoria.
+                </div>
+
+                <div class="benefit">
+                    <strong>✓ Prepare suas respostas</strong><br>
+                    Tenha opções para lidar com dúvidas e objeções.
+                </div>
+
+                <div class="benefit">
+                    <strong>✓ Retome oportunidades</strong><br>
+                    Consulte mensagens para recuperar conversas.
+                </div>
+
+                <div class="benefit">
+                    <strong>✓ Facilite seu processo comercial</strong><br>
+                    Tenha mensagens de referência do primeiro contato ao fechamento.
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- OFERTA -->
+    <section class="section offer-section" id="oferta">
+        <div class="container">
+
+            <div class="section-title">
+                <span class="eyebrow">OFERTA ESPECIAL</span>
+
+                <h2>
+                    Tenha 500 scripts prontos
+                    <span class="highlight">para sua rotina comercial.</span>
+                </h2>
+
+                <p>
+                    Uma única compra para acessar sua biblioteca digital
+                    e consultar as mensagens sempre que precisar.
+                </p>
+            </div>
+
+            <div class="offer-card">
+
+                <span class="offer-tag">WHATSAPP SALES 500</span>
+
+                <h2>500 SCRIPTS COMERCIAIS</h2>
+
+                <p class="offer-description">
+                    A biblioteca que faltava na sua rotina de vendas.
+                </p>
+
+                <p class="old-price">De R$ 97,00</p>
+
+                <p class="price-label">Por apenas</p>
+
+                <div class="new-price">R$ 47</div>
+
+                <p class="payment-note">
+                    Pagamento único. Sem mensalidade.
+                </p>
+
+                <ul class="offer-list">
+                    <li><span>✓</span> 500 scripts comerciais prontos</li>
+                    <li><span>✓</span> 100 scripts de primeira abordagem</li>
+                    <li><span>✓</span> 100 scripts de follow-up</li>
+                    <li><span>✓</span> 100 scripts de recuperação de clientes</li>
+                    <li><span>✓</span> 100 scripts de quebra de objeções</li>
+                    <li><span>✓</span> 100 scripts de fechamento de vendas</li>
+                    <li><span>✓</span> Biblioteca digital organizada no Notion</li>
+                    <li><span>✓</span> Acesso perpétuo</li>
+                </ul>
+
+                <a
+                    href="https://SEU_LINK_DE_CHECKOUT"
+                    class="btn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    QUERO TER ACESSO AOS 500 SCRIPTS
+                </a>
+
+                <p class="security">
+                    🔒 Pagamento seguro • Compra única • Acesso digital
+                </p>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="final-cta">
+        <div class="container">
+
+            <span class="eyebrow">SUA PRÓXIMA CONVERSA PODE SER DIFERENTE</span>
+
+            <h2>
+                Chega de ficar olhando para a tela
+                <span class="highlight">sem saber o que escrever!</span>
+            </h2>
+
+            <p>
+                Tenha à disposição 500 scripts para diferentes momentos
+                da sua jornada de vendas.
+
+                Encontre, copie, personalize e envie.
+            </p>
+
+            <a href="#oferta" class="btn">
+                QUERO O WHATSAPP SALES 500
+            </a>
+
+        </div>
+    </section>
+
+    <!-- RODAPÉ -->
+    <footer>
+        <div class="container">
+
+            <strong>WHATSAPP SALES 500</strong>
+
+            <p style="margin-top:10px;">
+                Sua biblioteca de scripts comerciais.
+            </p>
+
+            <p style="margin-top:18px;">
+                © 2026 Todos os direitos reservados.
+            </p>
+
+            <p style="margin-top:12px; font-size:0.7rem; color:#4c5a50;">
+                Este produto é um material digital de apoio à comunicação comercial.
+                Os resultados de vendas dependem de diversos fatores, incluindo oferta,
+                abordagem, mercado e execução.
+            </p>
+
+        </div>
+    </footer>
+
 </body>
 </html>
